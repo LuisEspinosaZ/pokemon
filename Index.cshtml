@@ -1,0 +1,88 @@
+﻿@model List<EjemploOnlineMVC.Models.Pokemon>
+
+@{
+    ViewData["Title"] = "Pokemons";
+
+    int offset = ViewBag.Offset != null ? (int)ViewBag.Offset : 0;
+    int limit = ViewBag.Limit != null ? (int)ViewBag.Limit : 20;
+}
+
+<div class="container text-center">
+
+    <h1 class="m-4">Lista de Pokemons</h1>
+
+    <form method="get" class="mb-4 d-flex justify-content-center gap-3">
+
+        <div>
+            <label><b>Desde:</b></label><br />
+            <input type="number" name="offset" value="@offset"
+                   class="form-control" min="0" />
+        </div>
+
+        <div>
+            <label><b>Hasta:</b></label><br />
+            <input type="number" name="limit" value="@limit"
+                   class="form-control" min="1" />
+        </div>
+
+        <div class="align-self-end">
+            <button type="submit" class="btn btn-success">
+                Buscar
+            </button>
+        </div>
+
+    </form>
+
+    <div class="d-flex flex-wrap justify-content-center gap-4">
+
+        @foreach (var pokemon in Model)
+        {
+            <div class="card" style="width: 18rem;">
+
+                <img src="@(pokemon.Sprites?.front_default ?? "https://via.placeholder.com/150")"
+                     class="card-img-top" alt="@pokemon.Name ?? " Pokemon"">
+
+                <div class="card-body">
+                    <h5>@(pokemon.Name ?? "Desconocido")</h5>
+                    <p>XP: @(pokemon.Base_experience ?? 0)</p>
+
+                    <!-- 🔊 BOTÓN AUDIO -->
+                    <button class="btn btn-warning w-100 mb-2"
+                            onclick="reproducirSonido(@pokemon.Id)">
+                        🔊 Escuchar Cry
+                    </button>
+                    <audio id="audio-@pokemon.Id">
+                        <source src="https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/@(pokemon.Id).ogg"
+                                type="audio/ogg">
+                    </audio>
+                    <a href="@Url.Action("Detalle", "Pokemons", new { id = pokemon.Id })"
+                           class="btn btn-primary w-100">
+                        Ver Detalles
+                    </a>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div class="mt-5 d-flex justify-content-center gap-2">
+
+        @if (offset > 0)
+        {
+            <a href="?offset=@(Math.Max(offset - limit, 0))&limit=@limit"
+                   class="btn btn-secondary">
+                ⬅ Anterior
+            </a>
+        }
+
+        <a href="?offset=@(offset + limit)&limit=@limit"
+               class="btn btn-primary">
+            Siguiente ➡
+        </a>
+
+    </div>
+
+</div>
